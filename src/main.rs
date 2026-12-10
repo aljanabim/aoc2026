@@ -1,3 +1,11 @@
+use std::fs;
+
+use crate::utils::run;
+
+mod days;
+mod utils;
 fn main() {
-    println!("Hello, world!");
+    let day01_input = &fs::read_to_string("inputs/day01.txt").expect("could not read input file");
+    run(1, 1, days::day01::part1::solve, day01_input);
+    run(1, 2, days::day01::part2::solve, day01_input);
 }
