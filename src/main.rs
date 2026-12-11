@@ -11,4 +11,7 @@ fn main() {
     let day02_input = &fs::read_to_string("inputs/day02.txt").expect("could not read input file");
     run(2, 1, days::day02::part1::solve, day02_input);
     run(2, 2, days::day02::part2::solve, day02_input);
+    let day03_input = &fs::read_to_string("inputs/day03.txt").expect("could not read input file");
+    run(2, 1, days::day03::part1::solve, day03_input);
+    run(2, 2, days::day03::part2::solve, day03_input);
 }

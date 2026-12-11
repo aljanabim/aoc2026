@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crate::days::WAYPOINTS;
+const WAYPOINTS: &str = "roygbvroygbv";
 
 pub mod part1;
 pub mod part2;
