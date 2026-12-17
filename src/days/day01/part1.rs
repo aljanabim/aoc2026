@@ -31,8 +31,7 @@ pub fn solve(input: &str) -> i64 {
         }
     }
 
-    let solution = pair1.0 * pair2.0 * pair3.0;
-    solution
+    pair1.0 * pair2.0 * pair3.0
 }
 
 #[cfg(test)]
