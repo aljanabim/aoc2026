@@ -18,15 +18,15 @@ where
     println!("Day {day} Part {part}: {solution:>2} ({elapsed:.2?}){c}");
 }
 
-pub fn runner<S: Solution>(day: u8) {
-    let input = &fs::read_to_string(format!("inputs/day{:02}.txt", day))
+pub fn runner<S: Solution>() {
+    let input = &fs::read_to_string(format!("inputs/day{:02}.txt", S::DAY))
         .expect("could not read input file");
     let timer = Instant::now();
     let parsed = S::parse(input);
     let answer1 = S::part1(&parsed);
     println!(
         "Day {:02} > Part 1\t| {:>12}\t| {:>10.2?}",
-        day,
+        S::DAY,
         answer1,
         timer.elapsed()
     );
@@ -35,7 +35,7 @@ pub fn runner<S: Solution>(day: u8) {
     let answer2 = S::part2(&parsed);
     println!(
         "Day {:02} > Part 2\t| {:>12}\t| {:>10.2?}",
-        day,
+        S::DAY,
         answer2,
         timer.elapsed()
     );
