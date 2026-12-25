@@ -1,6 +1,9 @@
 mod solution;
 use crate::{
-    days::{day01::day1::Day1, day02::day2::Day2, day05::day5::Day5, day06::day6::Day6},
+    days::{
+        day01::day1::Day1, day02::day2::Day2, day05::day5::Day5, day06::day6::Day6,
+        day07::day7::Day7,
+    },
     run::{run, runner},
 };
 
@@ -17,4 +20,5 @@ fn main() {
 
     runner::<Day5>();
     runner::<Day6>();
+    runner::<Day7>();
 }
