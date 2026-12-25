@@ -19,10 +19,13 @@ where
 }
 
 pub fn runner<S: Solution>() {
+    // Parse
     let input = &fs::read_to_string(format!("inputs/day{:02}.txt", S::DAY))
         .expect("could not read input file");
-    let timer = Instant::now();
     let parsed = S::parse(input);
+
+    // Solve part 1
+    let timer = Instant::now();
     let answer1 = S::part1(&parsed);
     println!(
         "Day {:02} > Part 1\t| {:>12}\t| {:>10.2?}",
@@ -31,6 +34,7 @@ pub fn runner<S: Solution>() {
         timer.elapsed()
     );
 
+    // Solve part 2
     let timer = Instant::now();
     let answer2 = S::part2(&parsed);
     println!(
