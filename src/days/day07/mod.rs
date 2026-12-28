@@ -1,4 +1,4 @@
 pub mod day7;
-mod instruction;
+mod location;
 #[cfg(test)]
 mod tests;
