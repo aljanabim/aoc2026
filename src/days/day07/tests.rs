@@ -16,3 +16,15 @@ fn solve_part1() {
     let parsed = Day7::parse(SAMPLE);
     assert_eq!(Day7::part1(&parsed), "10185,13797");
 }
+
+const SAMPLE2: &str = "\
+A is at 0,0
+B is +1,+0 from A
+C is +2,+0 from A
+X is between B and C";
+
+#[test]
+fn solve_part2() {
+    let parsed = Day7::parse(SAMPLE2);
+    assert_eq!(Day7::part2(&parsed), "1,0");
+}
