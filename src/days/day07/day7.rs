@@ -143,6 +143,12 @@ fn explore(
 // Y from that same line needs X.
 // Y from the From line needs X, and X from its reversal needs Y.
 
+/*
+Every path goes X → Y → X, which is a cycle on the path, so the search gives up. Yet X is fully determined.
+Put the two equations together and there's exactly one answer. You just can't reach it one label at a time.
+Forward propagation would get stuck in the same way, so switching to it wouldn't help either.
+ */
+
 fn extend_instructions(instructions: &<Day7 as Solution>::Input) -> <Day7 as Solution>::Input {
     let mut new_insts = instructions.clone();
     for (instruction, locations) in instructions {
@@ -178,3 +184,156 @@ fn extend_instructions(instructions: &<Day7 as Solution>::Input) -> <Day7 as Sol
 
     new_insts
 }
+// fn explore(
+//     depth: i32,
+//     instructions: &<Day7 as Solution>::Input,
+//     source_label: &str,
+//     locations: &Vec<Location>,
+//     mut seen: &mut HashSet<(String, Location)>,
+//     mut cache: &mut HashMap<(String, Location), Option<Pos>>,
+// ) -> Option<Pos> {
+//     let depth = depth + 1;
+//     for location in locations {
+//         if let Some(pos) = cache.get(&(source_label.to_string(), location.clone())) {
+//             let comment = match pos {
+//                 Some(p) => format!("({}, {})", p.x, p.y),
+//                 None => "None".to_string(),
+//             };
+
+//             println!("In cache {source_label} location: [{location}] pos {comment}");
+
+//             return pos.clone();
+//         }
+//         if seen.contains(&(source_label.to_string(), location.clone())) {
+//             // println!("Depth {depth} Skipping {source_label}: checking location: [{location}]");
+//             continue;
+//         }
+//         seen.insert((source_label.to_string(), location.clone()));
+//         println!("Depth {depth} At {source_label}: checking location: [{location}]");
+//         return match location {
+//             Location::At(pos) => Some(Pos { x: pos.x, y: pos.y }),
+//             Location::Between(a, b) => {
+//                 let loc_a =
+//                     find_all_locations(instructions, source_label, a.to_string(), &mut seen);
+//                 let pos_a_opt = explore(depth, instructions, a, &loc_a, &mut seen, &mut cache);
+//                 cache.insert((a.to_string(), location.clone()), pos_a_opt.clone());
+//                 let Some(pos_a) = pos_a_opt else {
+//                     continue;
+//                 };
+
+//                 let loc_b =
+//                     find_all_locations(instructions, source_label, b.to_string(), &mut seen);
+//                 let pos_b_opt = explore(depth, instructions, b, &loc_b, &mut seen, &mut cache);
+//                 cache.insert((b.to_string(), location.clone()), pos_b_opt.clone());
+//                 let Some(pos_b) = pos_b_opt else {
+//                     continue;
+//                 };
+
+//                 println!(">>>>> Got positions at {source_label}: location {location}");
+
+//                 Some(Pos {
+//                     x: (pos_a.x + pos_b.x) / 2,
+//                     y: (pos_a.y + pos_b.y) / 2,
+//                 })
+//             }
+//             Location::From(a, delta) => {
+//                 let loc_a =
+//                     find_all_locations(instructions, source_label, a.to_string(), &mut seen);
+
+//                 let pos_a_opt = explore(depth, instructions, a, &loc_a, &mut seen, &mut cache);
+//                 cache.insert((a.to_string(), location.clone()), pos_a_opt.clone());
+//                 let Some(pos_a) = pos_a_opt else {
+//                     continue;
+//                 };
+
+//                 println!(">>>>> Got positions at {source_label}: location {location}");
+//                 return Some(Pos {
+//                     x: pos_a.x + delta.x,
+//                     y: pos_a.y + delta.y,
+//                 });
+//             }
+//             Location::Sandwich(mid, edge) => {
+//                 let loc_mid =
+//                     find_all_locations(instructions, source_label, mid.to_string(), &mut seen);
+//                 let pos_mid_opt =
+//                     explore(depth, instructions, mid, &loc_mid, &mut seen, &mut cache);
+//                 cache.insert((mid.to_string(), location.clone()), pos_mid_opt.clone());
+//                 let Some(pos_mid) = pos_mid_opt else {
+//                     continue;
+//                 };
+
+//                 let loc_edge =
+//                     find_all_locations(instructions, source_label, edge.to_string(), &mut seen);
+//                 let pos_edge_opt =
+//                     explore(depth, instructions, edge, &loc_edge, &mut seen, &mut cache);
+//                 cache.insert((edge.to_string(), location.clone()), pos_edge_opt.clone());
+//                 let Some(pos_edge) = pos_edge_opt else {
+//                     continue;
+//                 };
+
+//                 let dx = pos_mid.x - pos_edge.x;
+//                 let dy = pos_mid.y - pos_edge.y;
+
+//                 println!(">>>>> Got positions at {source_label}: location {location}");
+//                 Some(Pos {
+//                     x: pos_edge.x + 2 * dx,
+//                     y: pos_edge.y + 2 * dy,
+//                 })
+//             }
+//         };
+//     }
+//     None
+// }
+
+// fn find_all_locations(
+//     instructions: &<Day7 as Solution>::Input,
+//     _source_label: &str,
+//     target_label: String,
+//     seen: &mut HashSet<(String, Location)>,
+// ) -> Vec<Location> {
+//     let new_insts = instructions
+//         .iter()
+//         .map(|(instruction, locations)| {
+//             locations
+//                 .iter()
+//                 .filter_map(|location| {
+//                     // if seen.contains(&(instruction.to_string(), location.clone())) {
+//                     //     return None;
+//                     // }
+//                     if instruction == &target_label {
+//                         return Some(location.clone());
+//                     }
+//                     match location {
+//                         Location::At(_) => None,
+//                         Location::Between(a, b) => {
+//                             if target_label == *a {
+//                                 Some(Location::Sandwich(instruction.to_string(), b.to_string()))
+//                             } else if target_label == *b {
+//                                 Some(Location::Sandwich(instruction.to_string(), a.to_string()))
+//                             } else {
+//                                 None
+//                             }
+//                         }
+//                         Location::From(a, p) => {
+//                             if target_label == *a {
+//                                 Some(Location::From(
+//                                     instruction.to_string(),
+//                                     Pos { x: -p.x, y: -p.y },
+//                                 ))
+//                             } else {
+//                                 None
+//                             }
+//                         }
+//                         Location::Sandwich(_, _) => None,
+//                     }
+//                 })
+//                 .collect()
+//         })
+//         .flat_map(|locs: Vec<Location>| locs)
+//         .collect();
+//     println!("All instructions for {target_label}");
+//     for inst in &new_insts {
+//         println!("\t{target_label} is {inst}");
+//     }
+//     new_insts
+// }
