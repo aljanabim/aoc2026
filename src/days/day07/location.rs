@@ -8,13 +8,13 @@ pub(crate) struct Pos {
 }
 
 #[derive(Debug, PartialEq)]
-pub(crate) enum Instruction {
+pub(crate) enum Location {
     At(Pos),
     Between(String, String),
     From(String, Pos),
 }
 
-impl FromStr for Instruction {
+impl FromStr for Location {
     type Err = String;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
@@ -28,7 +28,7 @@ impl FromStr for Instruction {
                 x: nums[0],
                 y: nums[1],
             };
-            return Ok(Instruction::At(pos));
+            return Ok(Location::At(pos));
         }
         if s.contains("between") {
             let vals: Vec<String> = s
@@ -38,10 +38,7 @@ impl FromStr for Instruction {
                 .map(|s| s.to_string())
                 .collect();
 
-            return Ok(Instruction::Between(
-                vals[0].to_string(),
-                vals[1].to_string(),
-            ));
+            return Ok(Location::Between(vals[0].to_string(), vals[1].to_string()));
         }
         if s.contains("from") {
             let vals: Vec<String> = s
@@ -52,19 +49,19 @@ impl FromStr for Instruction {
             let x: i64 = vals[0].parse().unwrap();
             let y: i64 = vals[1].parse().unwrap();
             let loc: String = vals[2].to_string();
-            return Ok(Instruction::From(loc, Pos { x, y }));
+            return Ok(Location::From(loc, Pos { x, y }));
         }
 
         Err("Unable to parse instruction".to_string())
     }
 }
 
-impl fmt::Display for Instruction {
+impl fmt::Display for Location {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Instruction::At(pos) => write!(f, "at ({}, {})", pos.x, pos.y),
-            Instruction::Between(a, b) => write!(f, "between {} and {}", a, b),
-            Instruction::From(a, pos) => write!(f, "({}, {}) from {}", pos.x, pos.y, a),
+            Location::At(pos) => write!(f, "at ({}, {})", pos.x, pos.y),
+            Location::Between(a, b) => write!(f, "between {} and {}", a, b),
+            Location::From(a, pos) => write!(f, "({}, {}) from {}", pos.x, pos.y, a),
         }
     }
 }
@@ -75,24 +72,24 @@ mod test {
 
     #[test]
     fn test_at() {
-        let instruction: Result<Instruction, String> = "at 10606,13707".parse();
+        let instruction: Result<Location, String> = "at 10606,13707".parse();
         let pos = Pos { x: 10606, y: 13707 };
-        assert_eq!(instruction, Ok(Instruction::At(pos)));
+        assert_eq!(instruction, Ok(Location::At(pos)));
     }
 
     #[test]
     fn test_between() {
-        let instruction: Result<Instruction, String> = "between F and C".parse();
+        let instruction: Result<Location, String> = "between F and C".parse();
         assert_eq!(
             instruction,
-            Ok(Instruction::Between("F".to_string(), "C".to_string()))
+            Ok(Location::Between("F".to_string(), "C".to_string()))
         );
     }
 
     #[test]
     fn test_from() {
-        let instruction: Result<Instruction, String> = "+17,-161 from A".parse();
+        let instruction: Result<Location, String> = "+17,-161 from A".parse();
         let pos = Pos { x: 17, y: -161 };
-        assert_eq!(instruction, Ok(Instruction::From("A".to_string(), pos)));
+        assert_eq!(instruction, Ok(Location::From("A".to_string(), pos)));
     }
 }

@@ -5,3 +5,7 @@ edition = "2024"
 
 [dependencies]
 itertools = "0.16.0"
+nalgebra = "0.35.0"
+
+[profile.dev.package."*"]
+opt-level = 3
