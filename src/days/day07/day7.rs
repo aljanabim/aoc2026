@@ -1,5 +1,6 @@
+use faer::Mat;
+
 use super::location::*;
-use nalgebra::*;
 use std::collections::HashMap;
 
 use crate::{days::day07::location::Location, solution::Solution};
@@ -41,9 +42,8 @@ impl Solution for Day7 {
         let label_num = create_label_map(instructions);
         let cols = label_num.len();
         let rows = get_num_rows(instructions);
-        println!("N rows: {rows} N cols {cols}");
-        let mut m_a = DMatrix::<f64>::zeros(rows, cols);
-        let mut m_b = DMatrix::<f64>::zeros(rows, 2);
+        let mut m_a = Mat::<f64>::zeros(rows, cols);
+        let mut m_b = Mat::<f64>::zeros(rows, 2);
 
         let mut row = 0;
         for (instruction, locations) in instructions {
@@ -77,8 +77,8 @@ impl Solution for Day7 {
             }
         }
 
-        let svd = m_a.svd(true, true);
-        let sol = svd.solve(&m_b, 1e-9).unwrap();
+        let svd = m_a.svd().expect("SVD failed");
+        let sol = svd.pseudoinverse() * m_b;
         let x_row = label_num["X"];
         format!(
             "{},{}",
