@@ -114,16 +114,26 @@ pub fn map_positions(seed: &str, start: usize, length: usize) -> String {
 // Computes block number and shift number of steps into the black
 // when starts within the block some steps away from start
 fn loc_to_block(seed: &str, location: usize) -> (usize, usize) {
-    let mut loc = seed.len();
-    let mut bl = seed.len() + 1;
-    let mut block = 0;
-    while loc < location {
-        bl += block;
-        block += 1;
-        loc += block;
-    }
-    (block, location - bl)
+    let l0 = 2.0 * (location - seed.len()) as f64;
+    let n = (-0.5 + (l0 + 0.25).sqrt()).ceil();
+    let bl = n * (n - 1.0) / 2.0 + 1.0 + seed.len() as f64;
+    (n as usize, location - bl as usize)
 }
+
+// fn loc_to_block_slow(seed: &str, location: usize) -> (usize, usize) {
+//     let mut loc = seed.len();
+//     let mut bl = seed.len() + 1;
+//     let mut block = 0;
+//     while loc < location {
+//         bl += block;
+//         block += 1;
+//         loc += block;
+//     }
+//     let l0 = 2.0 * (location - seed.len()) as f32;
+//     let n = (-0.5 + (l0 + 0.25).sqrt()).ceil();
+//     let bl2 = n * (n - 1.0) / 2.0 + 1.0 + seed.len() as f32;
+//     (block, location - bl)
+// }
 
 // Older attempts based on recursion and caching
 //     fn part2(params: &Self::Input) -> Self::Answer2 {
